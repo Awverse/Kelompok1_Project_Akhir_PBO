@@ -57,19 +57,24 @@ class Barang:
         self.__jumlah_tersedia -= jumlah
         return True, "Stok tersedia berhasil dikurangi."
 
-    def catat_pengembalian(self, jumlah, kondisi):
+    def validasi_jumlah_kembali(self, jumlah):
         if type(jumlah) != int or jumlah <= 0:
             return False, "Jumlah pengembalian harus bilangan bulat positif."
-        if kondisi != "baik" and kondisi != "rusak":
-            return False, "Kondisi hanya boleh baik atau rusak."
-
-        # Bagian dari jumlah total yang belum tersedia atau tercatat rusak.
         belum_kembali = self.__jumlah_total - self.__jumlah_tersedia - self.__jumlah_rusak
         if jumlah > belum_kembali:
             return False, "Jumlah pengembalian melebihi barang yang dipinjam."
+        return True, "Jumlah pengembalian valid."
 
-        if kondisi == "baik":
-            self.__jumlah_tersedia += jumlah
-        else:
-            self.__jumlah_rusak += jumlah
+    def terima_kembali_baik(self, jumlah):
+        berhasil, pesan = self.validasi_jumlah_kembali(jumlah)
+        if not berhasil:
+            return False, pesan
+        self.__jumlah_tersedia += jumlah
+        return True, "Jumlah barang berhasil diperbarui."
+
+    def terima_kembali_rusak(self, jumlah):
+        berhasil, pesan = self.validasi_jumlah_kembali(jumlah)
+        if not berhasil:
+            return False, pesan
+        self.__jumlah_rusak += jumlah
         return True, "Jumlah barang berhasil diperbarui."

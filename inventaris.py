@@ -2,36 +2,66 @@ from barang import Barang
 from pengguna import Anggota, Admin
 from peminjaman import Peminjaman
 from validasi import tanggal_valid
+from kontrak import PembacaData, PenulisData, AturanPengembalian
 
 
 class Inventaris:
-    def __init__(self):
-        self.__daftar_barang = []
-        self.__daftar_pengguna = []
-        self.__daftar_transaksi = []
+    def __init__(self, pembaca, penulis, aturan_pengembalian):
+        if not isinstance(pembaca, PembacaData):
+            raise ValueError("Pembaca harus memenuhi kontrak PembacaData.")
+        if not isinstance(penulis, PenulisData):
+            raise ValueError("Penulis harus memenuhi kontrak PenulisData.")
+        self.__pembaca = pembaca
+        self.__penulis = penulis
+        self.__aturan = []
+        for aturan in aturan_pengembalian:
+            if not isinstance(aturan, AturanPengembalian):
+                raise ValueError("Aturan harus memenuhi kontrak AturanPengembalian.")
+            if not isinstance(aturan.kode, str) or aturan.kode == "":
+                raise ValueError("Kode aturan wajib diisi.")
+            if aturan.kode != aturan.kode.strip().lower():
+                raise ValueError("Kode aturan menggunakan huruf kecil tanpa spasi tepi.")
+            for aturan_lama in self.__aturan:
+                if aturan_lama.kode == aturan.kode:
+                    raise ValueError("Kode aturan pengembalian tidak boleh sama.")
+            self.__aturan.append(aturan)
+        if not self.__aturan:
+            raise ValueError("Minimal satu aturan pengembalian diperlukan.")
 
     @property
     def daftar_barang(self):
-        return self.__daftar_barang
+        return self.__pembaca.semua_barang()
 
     @property
     def daftar_pengguna(self):
-        return self.__daftar_pengguna
+        return self.__pembaca.semua_pengguna()
+
+    def daftar_kondisi(self):
+        hasil = []
+        for aturan in self.__aturan:
+            hasil.append(aturan.kode)
+        return hasil
+
+    def cari_aturan(self, kode):
+        for aturan in self.__aturan:
+            if aturan.kode == kode:
+                return aturan
+        return None
 
     def cari_barang(self, kode):
-        for barang in self.__daftar_barang:
+        for barang in self.__pembaca.semua_barang():
             if barang.kode_barang == kode.strip().upper():
                 return barang
         return None
 
     def cari_pengguna(self, id_pengguna):
-        for pengguna in self.__daftar_pengguna:
+        for pengguna in self.__pembaca.semua_pengguna():
             if pengguna.id_pengguna == id_pengguna.strip().upper():
                 return pengguna
         return None
 
     def cari_transaksi(self, id_transaksi):
-        for transaksi in self.__daftar_transaksi:
+        for transaksi in self.__pembaca.semua_transaksi():
             if transaksi.id_transaksi == id_transaksi.strip().upper():
                 return transaksi
         return None
@@ -41,7 +71,7 @@ class Inventaris:
             return False, "Data harus berupa objek Barang."
         if self.cari_barang(barang.kode_barang) is not None:
             return False, "Kode barang sudah digunakan."
-        self.__daftar_barang.append(barang)
+        self.__penulis.tambah_barang(barang)
         return True, "Barang berhasil ditambahkan."
 
     def tambah_pengguna(self, pengguna):
@@ -49,7 +79,7 @@ class Inventaris:
             return False, "Pengguna harus berupa Anggota atau Admin."
         if self.cari_pengguna(pengguna.id_pengguna) is not None:
             return False, "ID pengguna sudah digunakan."
-        self.__daftar_pengguna.append(pengguna)
+        self.__penulis.tambah_pengguna(pengguna)
         return True, "Pengguna berhasil ditambahkan."
 
     def perbarui_data_barang(self, kode, nama, kategori):
@@ -59,7 +89,7 @@ class Inventaris:
         if nama.strip() == "" or kategori.strip() == "":
             return False, "Nama dan kategori barang wajib diisi."
 
-        # Yang diubah hanya identitas. Jumlah barang mengikuti transaksi.
+
         barang.nama = nama
         barang.kategori = kategori
         return True, "Identitas barang berhasil diperbarui."
@@ -96,48 +126,47 @@ class Inventaris:
         berhasil, pesan = barang.kurangi_stok(jumlah)
         if not berhasil:
             return False, pesan
-        self.__daftar_transaksi.append(transaksi)
+        self.__penulis.tambah_transaksi(transaksi)
         return True, "Peminjaman berhasil dicatat."
 
     def proses_pengembalian(self, id_transaksi, tanggal_kembali, kondisi):
         transaksi = self.cari_transaksi(id_transaksi)
         if transaksi is None:
             return False, "Transaksi tidak ditemukan."
-        if transaksi.status != "aktif":
-            return False, "Transaksi sudah selesai dan tidak dapat dikembalikan lagi."
-        if not tanggal_valid(tanggal_kembali):
-            return False, "Tanggal kembali harus valid dengan format YYYY-MM-DD."
-        if tanggal_kembali < transaksi.tanggal_pinjam:
-            return False, "Tanggal kembali tidak boleh mendahului tanggal pinjam."
-
         kondisi = kondisi.strip().lower()
-        if kondisi != "baik" and kondisi != "rusak":
-            return False, "Kondisi hanya boleh baik atau rusak."
-
-        # Jumlah diambil dari transaksi karena pengembaliannya harus penuh.
-        berhasil, pesan = transaksi.barang.catat_pengembalian(transaksi.jumlah, kondisi)
+        berhasil, pesan = transaksi.validasi_penyelesaian(tanggal_kembali, kondisi)
         if not berhasil:
             return False, pesan
-        transaksi.selesaikan_transaksi(tanggal_kembali, kondisi)
+        aturan = self.cari_aturan(kondisi)
+        if aturan is None:
+            pilihan = " atau ".join(self.daftar_kondisi())
+            return False, f"Kondisi hanya boleh {pilihan}."
+
+        berhasil, pesan = aturan.terapkan(transaksi.barang, transaksi.jumlah)
+        if not berhasil:
+            return False, pesan
+        berhasil, pesan = transaksi.selesaikan_transaksi(tanggal_kembali, kondisi)
+        if not berhasil:
+            return False, pesan
         return True, "Pengembalian berhasil dicatat."
 
     def daftar_transaksi_aktif(self):
         hasil = []
-        for transaksi in self.__daftar_transaksi:
+        for transaksi in self.__pembaca.semua_transaksi():
             if transaksi.status == "aktif":
                 hasil.append(transaksi)
         return hasil
 
     def riwayat_peminjaman(self):
         hasil = []
-        for transaksi in self.__daftar_transaksi:
+        for transaksi in self.__pembaca.semua_transaksi():
             if transaksi.status == "selesai":
                 hasil.append(transaksi)
         return hasil
 
     def jumlah_dipinjam(self, kode_barang):
         jumlah = 0
-        for transaksi in self.__daftar_transaksi:
+        for transaksi in self.__pembaca.semua_transaksi():
             if transaksi.status == "aktif" and transaksi.barang.kode_barang == kode_barang.strip().upper():
                 jumlah += transaksi.jumlah
         return jumlah
