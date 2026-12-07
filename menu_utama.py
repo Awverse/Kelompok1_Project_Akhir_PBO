@@ -1,5 +1,3 @@
-"""Menyusun objek dan menjalankan menu utama program."""
-
 from barang import Barang
 from pengguna import Anggota, Admin
 from inventaris import Inventaris
@@ -8,7 +6,7 @@ from aturan_pengembalian import PengembalianBaik, PengembalianRusak
 from menu_barang import menu_barang
 from menu_pengguna import menu_pengguna
 from menu_peminjaman import menu_peminjaman
-from pengembalian import menu_pengembalian
+from menu_pengembalian import menu_pengembalian
 from tampilan import tampilkan_transaksi
 
 
