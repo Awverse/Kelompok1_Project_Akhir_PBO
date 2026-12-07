@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block konten %}
+<form method="get" class="pencarian">
+    <div class="baris"><label for="q">Cari ID / anggota / barang</label><input id="q" name="q" value="{{ pencarian }}"></div>
+    <div class="baris"><label for="status">Status</label><select id="status" name="status"><option value="semua" {% if status == 'semua' %}selected{% endif %}>Semua</option><option value="aktif" {% if status == 'aktif' %}selected{% endif %}>Aktif</option><option value="selesai" {% if status == 'selesai' %}selected{% endif %}>Selesai</option></select></div>
+    <button type="submit">Tampilkan</button>
+</form>
+
+<h2>Daftar Transaksi</h2>
+<div class="tabel-scroll"><table>
+    <thead><tr><th>ID transaksi</th><th>Anggota</th><th>Barang</th><th>Jumlah</th><th>Status</th><th>Tanggal kembali</th><th>Kondisi</th><th>Aksi</th></tr></thead>
+    <tbody>
+        {% for transaksi in daftar %}
+        <tr>
+            <td>{{ transaksi.id_transaksi }}</td><td>{{ transaksi.anggota.nama }}</td>
+            <td>{{ transaksi.barang.nama }}</td><td>{{ transaksi.jumlah }}</td>
+            <td>{{ transaksi.status|capitalize }}</td><td>{{ transaksi.tanggal_kembali or '-' }}</td>
+            <td>{{ transaksi.kondisi_pengembalian or '-' }}</td>
+            <td><a href="{{ url_for('detail_transaksi', identitas=transaksi.id_transaksi) }}">Detail</a></td>
+        </tr>
+        {% else %}<tr><td colspan="8">Tidak ada transaksi yang sesuai.</td></tr>{% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

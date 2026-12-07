@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ judul }} - Sistem Peminjaman Barang</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+    <header>
+        <h1>Sistem Peminjaman Barang</h1>
+        <p>Kelompok 1 - Pemrograman Berorientasi Objek</p>
+    </header>
+    <nav aria-label="Menu utama">
+        <a href="{{ url_for('beranda') }}" {% if menu == 'beranda' %}class="aktif" aria-current="page"{% endif %}>Beranda</a>
+        <a href="{{ url_for('halaman_barang') }}" {% if menu == 'barang' %}class="aktif" aria-current="page"{% endif %}>Barang</a>
+        <a href="{{ url_for('halaman_pengguna') }}" {% if menu == 'pengguna' %}class="aktif" aria-current="page"{% endif %}>Pengguna</a>
+        <a href="{{ url_for('halaman_peminjaman') }}" {% if menu == 'peminjaman' %}class="aktif" aria-current="page"{% endif %}>Peminjaman</a>
+        <a href="{{ url_for('halaman_pengembalian') }}" {% if menu == 'pengembalian' %}class="aktif" aria-current="page"{% endif %}>Pengembalian</a>
+        <a href="{{ url_for('halaman_transaksi') }}" {% if menu == 'transaksi' %}class="aktif" aria-current="page"{% endif %}>Transaksi</a>
+    </nav>
+
+    {% block judul_halaman %}<h2>{{ judul }}</h2>{% endblock %}
+
+    {% with daftar_pesan = get_flashed_messages(with_categories=true) %}
+        {% for kategori, pesan in daftar_pesan %}
+            <p class="pesan {{ kategori }}" role="alert">{{ pesan }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% block konten %}{% endblock %}
+</main>
+</body>
+</html>

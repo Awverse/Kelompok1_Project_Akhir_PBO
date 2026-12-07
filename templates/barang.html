@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block konten %}
+<form method="get" class="pencarian">
+    <label for="q">Cari kode / nama</label>
+    <input id="q" name="q" value="{{ pencarian }}">
+    <button type="submit">Cari</button>
+    <a href="{{ url_for('halaman_barang') }}">Semua barang</a>
+</form>
+
+<h2>Daftar Barang</h2>
+<div class="tabel-scroll">
+<table>
+    <thead><tr><th>Kode</th><th>Nama barang</th><th>Kategori</th><th>Total</th><th>Tersedia</th><th>Dipinjam</th><th>Rusak</th><th>Aksi</th></tr></thead>
+    <tbody>
+        {% for barang in daftar %}
+        <tr>
+            <td>{{ barang.kode_barang }}</td>
+            <td>{{ barang.nama }}</td>
+            <td>{{ barang.kategori }}</td>
+            <td>{{ barang.jumlah_total }}</td>
+            <td>{{ barang.jumlah_tersedia }}</td>
+            <td>{{ inventaris.jumlah_dipinjam(barang.kode_barang) }}</td>
+            <td>{{ barang.jumlah_rusak }}</td>
+            <td><a href="{{ url_for('ubah_barang', kode=barang.kode_barang) }}">Ubah</a></td>
+        </tr>
+        {% else %}<tr><td colspan="8">Barang tidak ditemukan.</td></tr>{% endfor %}
+    </tbody>
+</table>
+</div>
+
+<h2>Tambah Barang</h2>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="baris"><label for="kode_barang">Kode barang</label><input id="kode_barang" name="kode_barang" value="{{ request.form.get('kode_barang', '') }}" required></div>
+    <div class="baris"><label for="nama">Nama barang</label><input id="nama" name="nama" value="{{ request.form.get('nama', '') }}" required></div>
+    <div class="baris"><label for="kategori">Kategori</label><input id="kategori" name="kategori" value="{{ request.form.get('kategori', '') }}" required></div>
+    <div class="baris"><label for="jumlah_total">Jumlah awal</label><input id="jumlah_total" name="jumlah_total" type="number" min="0" step="1" value="{{ request.form.get('jumlah_total', '') }}" required></div>
+    <button type="submit">Simpan barang</button>
+    <button type="reset" class="batal">Batal</button>
+</form>
+{% endblock %}

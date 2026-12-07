@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block konten %}
+<form method="get" class="pencarian">
+    <label for="id_transaksi">ID transaksi</label>
+    <input id="id_transaksi" name="id_transaksi" value="{{ identitas }}" required>
+    <button type="submit">Cari transaksi</button>
+</form>
+
+<h2>Peminjaman Aktif</h2>
+<div class="tabel-scroll"><table>
+    <thead><tr><th>ID transaksi</th><th>Anggota</th><th>Barang</th><th>Jumlah</th><th>Rencana kembali</th><th>Aksi</th></tr></thead>
+    <tbody>
+        {% for transaksi in aktif %}
+        <tr>
+            <td>{{ transaksi.id_transaksi }}</td><td>{{ transaksi.anggota.nama }}</td>
+            <td>{{ transaksi.barang.nama }}</td><td>{{ transaksi.jumlah }}</td>
+            <td>{{ transaksi.rencana_kembali }}</td>
+            <td><a href="{{ url_for('proses_pengembalian', identitas=transaksi.id_transaksi) }}">Proses</a></td>
+        </tr>
+        {% else %}<tr><td colspan="6">Tidak ada peminjaman aktif.</td></tr>{% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block konten %}
+<p>Kode barang: <strong>{{ barang.kode_barang }}</strong></p>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="baris"><label for="nama">Nama barang</label><input id="nama" name="nama" value="{{ request.form.get('nama', barang.nama) }}" required></div>
+    <div class="baris"><label for="kategori">Kategori</label><input id="kategori" name="kategori" value="{{ request.form.get('kategori', barang.kategori) }}" required></div>
+    <button type="submit">Simpan perubahan</button>
+    <a class="tombol batal" href="{{ url_for('halaman_barang') }}">Batal</a>
+</form>
+{% endblock %}
