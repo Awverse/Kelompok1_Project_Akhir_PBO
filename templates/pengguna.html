@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block konten %}
+<h2>Daftar Anggota</h2>
+<div class="tabel-scroll"><table>
+    <thead><tr><th>ID</th><th>Nama</th><th>Unit organisasi</th></tr></thead>
+    <tbody>
+        {% for pengguna in anggota %}<tr><td>{{ pengguna.id_pengguna }}</td><td>{{ pengguna.nama }}</td><td>{{ pengguna.unit_organisasi or '-' }}</td></tr>
+        {% else %}<tr><td colspan="3">Belum ada anggota.</td></tr>{% endfor %}
+    </tbody>
+</table></div>
+
+<h2>Daftar Admin</h2>
+<div class="tabel-scroll"><table>
+    <thead><tr><th>ID</th><th>Nama</th><th>Jabatan</th></tr></thead>
+    <tbody>
+        {% for pengguna in admin %}<tr><td>{{ pengguna.id_pengguna }}</td><td>{{ pengguna.nama }}</td><td>{{ pengguna.jabatan or '-' }}</td></tr>
+        {% else %}<tr><td colspan="3">Belum ada admin.</td></tr>{% endfor %}
+    </tbody>
+</table></div>
+
+<h2>Tambah Pengguna</h2>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="baris"><label for="jenis">Peran</label><select id="jenis" name="jenis"><option value="anggota" {% if request.form.get('jenis') == 'anggota' %}selected{% endif %}>Anggota</option><option value="admin" {% if request.form.get('jenis') == 'admin' %}selected{% endif %}>Admin</option></select></div>
+    <div class="baris"><label for="id_pengguna">ID pengguna</label><input id="id_pengguna" name="id_pengguna" value="{{ request.form.get('id_pengguna', '') }}" required></div>
+    <div class="baris"><label for="nama">Nama</label><input id="nama" name="nama" value="{{ request.form.get('nama', '') }}" required></div>
+    <div class="baris"><label for="keterangan">Unit / jabatan</label><input id="keterangan" name="keterangan" value="{{ request.form.get('keterangan', '') }}"></div>
+    <button type="submit">Simpan pengguna</button>
+    <button type="reset" class="batal">Batal</button>
+</form>
+{% endblock %}

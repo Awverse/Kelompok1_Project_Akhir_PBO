@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block konten %}
+<pre class="ringkasan">{{ ringkasan }}</pre>
+
+<h2>Stok Barang Saat Ini</h2>
+<table>
+    <thead><tr><th>Barang</th><th>Total</th><th>Tersedia</th><th>Dipinjam</th><th>Rusak</th></tr></thead>
+    <tbody><tr><td>{{ transaksi.barang.nama }}</td><td>{{ transaksi.barang.jumlah_total }}</td><td>{{ tersedia }}</td><td>{{ dipinjam }}</td><td>{{ transaksi.barang.jumlah_rusak }}</td></tr></tbody>
+</table>
+
+<p>
+    {% if transaksi.status == 'aktif' %}<a class="tombol" href="{{ url_for('proses_pengembalian', identitas=transaksi.id_transaksi) }}">Proses pengembalian</a>{% endif %}
+    <a class="tombol batal" href="{{ url_for('halaman_transaksi') }}">Daftar transaksi</a>
+</p>
+{% endblock %}

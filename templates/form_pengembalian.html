@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block konten %}
+<table>
+    <tr><th>Keterangan</th><th>Data</th></tr>
+    <tr><td>ID transaksi</td><td>{{ transaksi.id_transaksi }}</td></tr>
+    <tr><td>Anggota</td><td>{{ transaksi.anggota.id_pengguna }} - {{ transaksi.anggota.nama }}</td></tr>
+    <tr><td>Admin pencatat</td><td>{{ transaksi.admin.nama }}</td></tr>
+    <tr><td>Barang</td><td>{{ transaksi.barang.kode_barang }} - {{ transaksi.barang.nama }}</td></tr>
+    <tr><td>Jumlah</td><td>{{ transaksi.jumlah }}</td></tr>
+    <tr><td>Tanggal pinjam</td><td>{{ transaksi.tanggal_pinjam }}</td></tr>
+    <tr><td>Rencana kembali</td><td>{{ transaksi.rencana_kembali }}</td></tr>
+</table>
+
+<h2>Form Pengembalian</h2>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="baris"><label for="tanggal_kembali">Tanggal kembali</label><input id="tanggal_kembali" name="tanggal_kembali" type="date" value="{{ request.form.get('tanggal_kembali', hari_ini) }}" required></div>
+    <div class="baris"><label for="kondisi">Kondisi barang</label><select id="kondisi" name="kondisi" required>{% for kode in kondisi %}<option value="{{ kode }}" {% if request.form.get('kondisi') == kode %}selected{% endif %}>{{ kode|capitalize }}</option>{% endfor %}</select></div>
+    <button type="submit">Simpan pengembalian</button>
+    <a class="tombol batal" href="{{ url_for('halaman_pengembalian') }}">Batal</a>
+</form>
+{% endblock %}
