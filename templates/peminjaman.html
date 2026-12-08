@@ -1,27 +1,43 @@
 {% extends "base.html" %}
-{% block judul_halaman %}{% endblock %}
 {% block konten %}
-<h2>Daftar Barang</h2>
-<div class="tabel-scroll"><table>
-    <thead><tr><th>Kode</th><th>Nama barang</th><th>Total</th><th>Tersedia</th><th>Dipinjam</th><th>Rusak</th></tr></thead>
-    <tbody>
-        {% for barang in daftar_barang %}
-        <tr><td>{{ barang.kode_barang }}</td><td>{{ barang.nama }}</td><td>{{ barang.jumlah_total }}</td><td>{{ barang.jumlah_tersedia }}</td><td>{{ jumlah_dipinjam(barang.kode_barang) }}</td><td>{{ barang.jumlah_rusak }}</td></tr>
-        {% else %}<tr><td colspan="6">Belum ada barang.</td></tr>{% endfor %}
-    </tbody>
-</table></div>
-
-<h2>Form Peminjaman</h2>
 <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="baris"><label for="id_transaksi">ID transaksi</label><input id="id_transaksi" name="id_transaksi" value="{{ request.form.get('id_transaksi', '') }}" required></div>
-    <div class="baris"><label for="id_anggota">Anggota</label><select id="id_anggota" name="id_anggota" required><option value="">Pilih anggota</option>{% for pengguna in anggota %}<option value="{{ pengguna.id_pengguna }}" {% if request.form.get('id_anggota') == pengguna.id_pengguna %}selected{% endif %}>{{ pengguna.id_pengguna }} - {{ pengguna.nama }}</option>{% endfor %}</select></div>
-    <div class="baris"><label for="id_admin">Admin pencatat</label><select id="id_admin" name="id_admin" required><option value="">Pilih admin</option>{% for pengguna in admin %}<option value="{{ pengguna.id_pengguna }}" {% if request.form.get('id_admin') == pengguna.id_pengguna %}selected{% endif %}>{{ pengguna.id_pengguna }} - {{ pengguna.nama }}</option>{% endfor %}</select></div>
-    <div class="baris"><label for="kode_barang">Barang</label><select id="kode_barang" name="kode_barang" required><option value="">Pilih barang</option>{% for barang in daftar_barang %}<option value="{{ barang.kode_barang }}" {% if request.form.get('kode_barang') == barang.kode_barang %}selected{% endif %}>{{ barang.kode_barang }} - {{ barang.nama }}</option>{% endfor %}</select></div>
-    <div class="baris"><label for="jumlah">Jumlah</label><input id="jumlah" name="jumlah" type="number" min="1" step="1" value="{{ request.form.get('jumlah', '1') }}" required></div>
-    <div class="baris"><label for="tanggal_pinjam">Tanggal pinjam</label><input id="tanggal_pinjam" name="tanggal_pinjam" type="date" value="{{ request.form.get('tanggal_pinjam', hari_ini) }}" required></div>
-    <div class="baris"><label for="rencana_kembali">Rencana kembali</label><input id="rencana_kembali" name="rencana_kembali" type="date" value="{{ request.form.get('rencana_kembali', hari_ini) }}" required></div>
-    <button type="submit">Simpan peminjaman</button>
-    <a class="tombol batal" href="{{ url_for('halaman_peminjaman') }}">Batal</a>
+    {% if transaksi %}<input type="hidden" name="versi" value="{{ transaksi.versi }}">{% endif %}
+    {% set terkunci = transaksi and transaksi.ada_penyelesaian %}
+    {% if transaksi %}<p>ID transaksi: <strong>{{ transaksi.id_transaksi }}</strong></p>
+    {% else %}<div class="baris"><label for="id_transaksi">ID transaksi</label><input id="id_transaksi" name="id_transaksi" value="{{ request.form.get('id_transaksi', '') }}" required></div>{% endif %}
+    <div class="baris"><label for="id_anggota">Anggota</label>
+        <select id="id_anggota" name="id_anggota" required>
+            <option value="">Pilih anggota</option>
+            {% for p in anggota %}<option value="{{ p.id_pengguna }}" {% if request.form.get('id_anggota', transaksi.anggota.id_pengguna if transaksi else '') == p.id_pengguna %}selected{% endif %}>{{ p.id_pengguna }} - {{ p.nama }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="baris"><label for="id_admin">Admin pencatat</label>
+        <select id="id_admin" name="id_admin" required>
+            <option value="">Pilih admin</option>
+            {% for p in admin %}<option value="{{ p.id_pengguna }}" {% if request.form.get('id_admin', transaksi.admin.id_pengguna if transaksi else '') == p.id_pengguna %}selected{% endif %}>{{ p.id_pengguna }} - {{ p.nama }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="baris"><label for="tanggal_pinjam">Tanggal pinjam</label><input id="tanggal_pinjam" name="tanggal_pinjam" type="date" value="{{ request.form.get('tanggal_pinjam', transaksi.tanggal_pinjam if transaksi else hari_ini) }}" {% if terkunci %}readonly{% endif %} required></div>
+    <div class="baris"><label for="rencana_kembali">Rencana kembali</label><input id="rencana_kembali" name="rencana_kembali" type="date" value="{{ request.form.get('rencana_kembali', transaksi.rencana_kembali if transaksi else hari_ini) }}" {% if transaksi and transaksi.status == 'selesai' %}readonly{% endif %} required></div>
+    <h2>Pilih Barang</h2>
+    {% if terkunci %}<p>Barang dan jumlah terkunci karena sudah ada penyelesaian. Identitas peminjam masih dapat dikoreksi.</p>
+    {% else %}<p>Isi jumlah barang yang dipinjam. Biarkan 0 untuk barang yang tidak dipilih.</p>{% endif %}
+    <div class="tabel-scroll"><table>
+        <thead><tr><th>Kode</th><th>Barang</th><th>Tersedia saat ini</th><th>Jumlah dalam transaksi</th></tr></thead>
+        <tbody>
+        {% for b in daftar_barang %}
+        <tr><td>{{ b.kode_barang }}<input type="hidden" name="kode_barang" value="{{ b.kode_barang }}"></td>
+            <td>{{ b.nama }}</td><td>{{ b.jumlah_tersedia }}</td>
+            <td><input class="angka" aria-label="Jumlah {{ b.nama }}" name="jumlah" type="number" min="0" step="1" value="{{ nilai.get(b.kode_barang, 0) }}" {% if terkunci %}readonly{% endif %} required></td>
+        </tr>
+        {% else %}<tr><td colspan="4">Tambahkan barang terlebih dahulu.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+    {% if transaksi %}
+    <div class="baris"><label for="alasan">Alasan koreksi</label><textarea id="alasan" name="alasan" required>{{ request.form.get('alasan', '') }}</textarea></div>
+    {% endif %}
+    <button type="submit">{{ 'Simpan koreksi' if transaksi else 'Simpan peminjaman' }}</button>
+    <a class="tombol batal" href="{{ url_for('halaman_transaksi') }}">Batal</a>
 </form>
 {% endblock %}

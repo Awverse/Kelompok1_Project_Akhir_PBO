@@ -1,15 +1,20 @@
 {% extends "base.html" %}
 {% block konten %}
 <pre class="ringkasan">{{ ringkasan }}</pre>
-
 <h2>Stok Barang Saat Ini</h2>
-<table>
-    <thead><tr><th>Barang</th><th>Total</th><th>Tersedia</th><th>Dipinjam</th><th>Rusak</th></tr></thead>
-    <tbody><tr><td>{{ transaksi.barang.nama }}</td><td>{{ transaksi.barang.jumlah_total }}</td><td>{{ tersedia }}</td><td>{{ dipinjam }}</td><td>{{ transaksi.barang.jumlah_rusak }}</td></tr></tbody>
-</table>
-
+<div class="tabel-scroll"><table>
+    <thead><tr><th>Barang</th><th>Total tercatat</th><th>Tersedia</th><th>Dipinjam</th><th>Rusak</th><th>Hilang</th></tr></thead>
+    <tbody>{% for item in transaksi.rincian %}{% set b = item.barang %}
+    <tr><td>{{ b.kode_barang }} - {{ b.nama }}</td><td>{{ b.jumlah_total }}</td><td>{{ b.jumlah_tersedia }}</td><td>{{ inventaris.jumlah_dipinjam(b.kode_barang) }}</td><td>{{ b.jumlah_rusak }}</td><td>{{ b.jumlah_hilang }}</td></tr>
+    {% endfor %}</tbody>
+</table></div>
 <p>
-    {% if transaksi.status == 'aktif' %}<a class="tombol" href="{{ url_for('proses_pengembalian', identitas=transaksi.id_transaksi) }}">Proses pengembalian</a>{% endif %}
+    {% if transaksi.status == 'aktif' %}<a class="tombol" href="{{ url_for('proses_pengembalian', identitas=transaksi.id_transaksi) }}">Pengembalian / kehilangan</a>{% endif %}
+    <a class="tombol" href="{{ url_for('ubah_transaksi', identitas=transaksi.id_transaksi) }}">Koreksi transaksi</a>
     <a class="tombol batal" href="{{ url_for('halaman_transaksi') }}">Daftar transaksi</a>
 </p>
+<h2>Riwayat Penyelesaian</h2>
+<ul>{% for catatan in transaksi.riwayat_penyelesaian %}<li>{{ catatan }}</li>{% else %}<li>Belum ada penyelesaian.</li>{% endfor %}</ul>
+<h2>Riwayat Koreksi</h2>
+<ul>{% for catatan in transaksi.riwayat_perubahan %}<li>{{ catatan }}</li>{% else %}<li>Belum ada koreksi.</li>{% endfor %}</ul>
 {% endblock %}
