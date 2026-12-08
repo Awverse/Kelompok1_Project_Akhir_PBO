@@ -3,9 +3,14 @@
 <p>Kode barang: <strong>{{ barang.kode_barang }}</strong></p>
 <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="baris"><label for="nama">Nama barang</label><input id="nama" name="nama" value="{{ request.form.get('nama', barang.nama) }}" required></div>
+    <div class="baris"><label for="nama">Nama</label><input id="nama" name="nama" value="{{ request.form.get('nama', barang.nama) }}" required></div>
     <div class="baris"><label for="kategori">Kategori</label><input id="kategori" name="kategori" value="{{ request.form.get('kategori', barang.kategori) }}" required></div>
-    <button type="submit">Simpan perubahan</button>
+    <div class="baris"><label for="jumlah_total">Total tercatat</label><input id="jumlah_total" name="jumlah_total" type="number" min="0" step="1" value="{{ request.form.get('jumlah_total', barang.jumlah_total) }}" required></div>
+    <div class="baris"><label for="alasan">Alasan koreksi</label><textarea id="alasan" name="alasan" required>{{ request.form.get('alasan', '') }}</textarea></div>
+    <p>Total tidak boleh kurang dari jumlah yang sedang dipinjam, rusak, dan hilang. Untuk kehilangan saat dipinjam, gunakan menu Pengembalian.</p>
+    <button type="submit">Simpan koreksi</button>
     <a class="tombol batal" href="{{ url_for('halaman_barang') }}">Batal</a>
 </form>
+<h2>Riwayat Koreksi Barang</h2>
+<ul>{% for catatan in barang.riwayat_perubahan %}<li>{{ catatan }}</li>{% else %}<li>Belum ada koreksi.</li>{% endfor %}</ul>
 {% endblock %}

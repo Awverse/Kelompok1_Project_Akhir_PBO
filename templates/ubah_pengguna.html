@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block konten %}
+<p>Gunakan halaman ini untuk membetulkan identitas orang yang sama. Jika transaksi memilih orang yang keliru, gunakan Koreksi transaksi.</p>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="baris"><label for="id_pengguna">ID pengguna</label><input id="id_pengguna" name="id_pengguna" value="{{ request.form.get('id_pengguna', pengguna.id_pengguna) }}" required></div>
+    <div class="baris"><label for="nama">Nama</label><input id="nama" name="nama" value="{{ request.form.get('nama', pengguna.nama) }}" required></div>
+    <div class="baris"><label for="keterangan">Unit / jabatan</label><input id="keterangan" name="keterangan" value="{{ request.form.get('keterangan', keterangan) }}"></div>
+    <div class="baris"><label for="alasan">Alasan koreksi</label><textarea id="alasan" name="alasan" required>{{ request.form.get('alasan', '') }}</textarea></div>
+    <button type="submit">Simpan koreksi</button>
+    <a class="tombol batal" href="{{ url_for('halaman_pengguna') }}">Batal</a>
+</form>
+<h2>Riwayat Koreksi Pengguna</h2>
+<ul>{% for catatan in pengguna.riwayat_perubahan %}<li>{{ catatan }}</li>{% else %}<li>Belum ada koreksi.</li>{% endfor %}</ul>
+{% endblock %}

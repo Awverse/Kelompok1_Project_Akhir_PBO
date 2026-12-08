@@ -13,7 +13,7 @@
         {% for transaksi in aktif %}
         <tr>
             <td>{{ transaksi.id_transaksi }}</td><td>{{ transaksi.anggota.nama }}</td>
-            <td>{{ transaksi.barang.nama }}</td><td>{{ transaksi.jumlah }}</td>
+            <td>{{ transaksi.ringkasan_barang }}</td><td>{{ transaksi.jumlah }}</td>
             <td>{{ transaksi.rencana_kembali }}</td>
             <td><a href="{{ url_for('proses_pengembalian', identitas=transaksi.id_transaksi) }}">Proses</a></td>
         </tr>
