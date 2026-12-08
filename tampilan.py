@@ -1,61 +1,47 @@
 def ringkasan_transaksi(transaksi):
-    """Menyusun informasi transaksi tanpa mengubah data domain."""
-    teks = f"ID transaksi   : {transaksi.id_transaksi}\n"
-    teks += (
-        f"Anggota        : {transaksi.anggota.nama} "
-        f"({transaksi.anggota.id_pengguna})\n"
+    teks = (
+        f"ID transaksi   : {transaksi.id_transaksi}\n"
+        f"Anggota        : {transaksi.anggota.id_pengguna} - {transaksi.anggota.nama}\n"
+        f"Admin pencatat : {transaksi.admin.id_pengguna} - {transaksi.admin.nama}\n"
+        f"Tanggal pinjam : {transaksi.tanggal_pinjam}\n"
+        f"Rencana kembali: {transaksi.rencana_kembali}\n"
+        f"Status         : {transaksi.status}\n"
+        "Rincian barang :\n"
     )
-    teks += (
-        f"Admin pencatat : {transaksi.admin.nama} "
-        f"({transaksi.admin.id_pengguna})\n"
-    )
-    teks += (
-        f"Barang         : {transaksi.barang.nama} "
-        f"({transaksi.barang.kode_barang})\n"
-    )
-    teks += f"Jumlah         : {transaksi.jumlah}\n"
-    teks += f"Tanggal pinjam : {transaksi.tanggal_pinjam}\n"
-    teks += f"Rencana kembali: {transaksi.rencana_kembali}\n"
-    teks += f"Status         : {transaksi.status}"
-    if transaksi.status == "selesai":
-        teks += f"\nTanggal kembali: {transaksi.tanggal_kembali}"
-        teks += f"\nKondisi kembali: {transaksi.kondisi_pengembalian}"
-    return teks
+    for item in transaksi.rincian:
+        teks += (
+            f"  {item.barang.kode_barang} - {item.barang.nama}: "
+            f"pinjam {item.jumlah}, sisa {item.sisa}\n"
+        )
+        for kondisi, jumlah in item.hasil.items():
+            if jumlah:
+                teks += f"    {kondisi}: {jumlah}\n"
+    if transaksi.tanggal_kembali:
+        teks += f"Tanggal selesai: {transaksi.tanggal_kembali}\n"
+    return teks.rstrip()
 
 
 def tampilkan_barang(inventaris):
-    """Menampilkan identitas dan pembagian jumlah barang."""
     print("\nDAFTAR BARANG")
-    if not inventaris.daftar_barang:
-        print("Belum ada data barang.")
-        return
-
     for barang in inventaris.daftar_barang:
-        dipinjam = inventaris.jumlah_dipinjam(barang.kode_barang)
         print(f"{barang.kode_barang} | {barang.nama} | {barang.kategori}")
         print(
-            f"  Total: {barang.jumlah_total} | "
-            f"Tersedia: {barang.jumlah_tersedia} | "
-            f"Dipinjam: {dipinjam} | Rusak: {barang.jumlah_rusak}"
+            f"  Total tercatat {barang.jumlah_total} | Tersedia {barang.jumlah_tersedia} | "
+            f"Dipinjam {inventaris.jumlah_dipinjam(barang.kode_barang)} | "
+            f"Rusak {barang.jumlah_rusak} | Hilang {barang.jumlah_hilang}"
         )
 
 
 def tampilkan_transaksi(inventaris):
-    """Menampilkan transaksi aktif dan transaksi yang sudah selesai."""
-    print("\nPEMINJAMAN AKTIF")
-    transaksi_aktif = inventaris.daftar_transaksi_aktif()
-    if not transaksi_aktif:
-        print("Tidak ada peminjaman aktif.")
-    else:
-        for transaksi in transaksi_aktif:
+    for judul, daftar in [
+        ("PEMINJAMAN AKTIF", inventaris.daftar_transaksi_aktif()),
+        ("RIWAYAT SELESAI", inventaris.riwayat_peminjaman()),
+    ]:
+        print("\n" + judul)
+        if not daftar:
+            print("Belum ada transaksi.")
+        for transaksi in daftar:
             print(ringkasan_transaksi(transaksi))
-            print("-" * 50)
-
-    print("\nRIWAYAT PEMINJAMAN SELESAI")
-    riwayat = inventaris.riwayat_peminjaman()
-    if not riwayat:
-        print("Belum ada peminjaman yang selesai.")
-    else:
-        for transaksi in riwayat:
-            print(ringkasan_transaksi(transaksi))
+            for catatan in transaksi.riwayat_penyelesaian + transaksi.riwayat_perubahan:
+                print(catatan)
             print("-" * 50)

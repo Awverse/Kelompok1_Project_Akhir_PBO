@@ -1,22 +1,30 @@
 {% extends "base.html" %}
 {% block konten %}
-<table>
-    <tr><th>Keterangan</th><th>Data</th></tr>
-    <tr><td>ID transaksi</td><td>{{ transaksi.id_transaksi }}</td></tr>
-    <tr><td>Anggota</td><td>{{ transaksi.anggota.id_pengguna }} - {{ transaksi.anggota.nama }}</td></tr>
-    <tr><td>Admin pencatat</td><td>{{ transaksi.admin.nama }}</td></tr>
-    <tr><td>Barang</td><td>{{ transaksi.barang.kode_barang }} - {{ transaksi.barang.nama }}</td></tr>
-    <tr><td>Jumlah</td><td>{{ transaksi.jumlah }}</td></tr>
-    <tr><td>Tanggal pinjam</td><td>{{ transaksi.tanggal_pinjam }}</td></tr>
-    <tr><td>Rencana kembali</td><td>{{ transaksi.rencana_kembali }}</td></tr>
-</table>
-
-<h2>Form Pengembalian</h2>
+<p>Transaksi <strong>{{ transaksi.id_transaksi }}</strong> | {{ transaksi.anggota.id_pengguna }} - {{ transaksi.anggota.nama }}</p>
+<p>Isi jumlah yang ditangani sekarang. Jumlah yang belum ditangani tetap dipinjam. Isi 0 pada kondisi yang tidak digunakan.</p>
 <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="baris"><label for="tanggal_kembali">Tanggal kembali</label><input id="tanggal_kembali" name="tanggal_kembali" type="date" value="{{ request.form.get('tanggal_kembali', hari_ini) }}" required></div>
-    <div class="baris"><label for="kondisi">Kondisi barang</label><select id="kondisi" name="kondisi" required>{% for kode in kondisi %}<option value="{{ kode }}" {% if request.form.get('kondisi') == kode %}selected{% endif %}>{{ kode|capitalize }}</option>{% endfor %}</select></div>
-    <button type="submit">Simpan pengembalian</button>
-    <a class="tombol batal" href="{{ url_for('halaman_pengembalian') }}">Batal</a>
+    {% if transaksi %}<input type="hidden" name="versi" value="{{ transaksi.versi }}">{% endif %}
+    <div class="baris"><label for="tanggal_kembali">Tanggal pencatatan</label><input id="tanggal_kembali" name="tanggal_kembali" type="date" value="{{ request.form.get('tanggal_kembali', hari_ini) }}" required></div>
+    <div class="tabel-scroll"><table>
+        <thead><tr><th>Barang</th><th>Jumlah awal</th><th>Sisa dipinjam</th>{% for k in kondisi %}<th>{{ k|capitalize }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for item in transaksi.rincian %}
+        {% set nomor = loop.index0 %}
+        <tr>
+            <td>{{ item.barang.kode_barang }} - {{ item.barang.nama }}<input type="hidden" name="kode_barang" value="{{ item.barang.kode_barang }}"></td>
+            <td>{{ item.jumlah }}</td><td>{{ item.sisa }}</td>
+            {% for k in kondisi %}
+            {% set isi = request.form.getlist('jumlah_' + k) %}
+            <td><input class="angka" name="jumlah_{{ k }}" aria-label="{{ k }} {{ item.barang.nama }}" type="number" min="0" max="{{ item.sisa }}" step="1" value="{{ isi[nomor] if nomor < isi|length else 0 }}" required></td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    <div class="baris"><label for="catatan">Catatan</label><textarea id="catatan" name="catatan">{{ request.form.get('catatan', '') }}</textarea></div>
+    <p>Catatan wajib diisi jika ada barang hilang. Jumlah baik + rusak + hilang tidak boleh melebihi sisa pinjaman tiap barang.</p>
+    <button type="submit">Simpan penyelesaian</button>
+    <a class="tombol batal" href="{{ url_for('detail_transaksi', identitas=transaksi.id_transaksi) }}">Batal</a>
 </form>
 {% endblock %}

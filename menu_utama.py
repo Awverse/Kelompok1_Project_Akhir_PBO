@@ -2,10 +2,10 @@ from barang import Barang
 from pengguna import Anggota, Admin
 from inventaris import Inventaris
 from penyimpanan import DataMemori
-from aturan_pengembalian import PengembalianBaik, PengembalianRusak
+from aturan_pengembalian import PengembalianBaik, PengembalianRusak, PengembalianHilang
 from menu_barang import menu_barang
 from menu_pengguna import menu_pengguna
-from menu_peminjaman import menu_peminjaman
+from menu_peminjaman import menu_peminjaman, koreksi_transaksi
 from menu_pengembalian import menu_pengembalian
 from tampilan import tampilkan_transaksi
 
@@ -24,7 +24,7 @@ def isi_data_awal(inventaris):
 def main():
     """Menyediakan penyimpanan dan aturan yang dipakai inventaris."""
     data = DataMemori()
-    daftar_aturan = [PengembalianBaik(), PengembalianRusak()]
+    daftar_aturan = [PengembalianBaik(), PengembalianRusak(), PengembalianHilang()]
     inventaris = Inventaris(data, data, daftar_aturan)
     isi_data_awal(inventaris)
     print("SISTEM INVENTARIS DAN PEMINJAMAN BARANG")
@@ -39,6 +39,7 @@ def main():
         print("3. Peminjaman")
         print("4. Pengembalian")
         print("5. Transaksi")
+        print("6. Koreksi transaksi")
         print("0. Keluar")
         pilihan = input("Pilihan: ").strip()
 
@@ -52,6 +53,8 @@ def main():
             menu_pengembalian(inventaris)
         elif pilihan == "5":
             tampilkan_transaksi(inventaris)
+        elif pilihan == "6":
+            koreksi_transaksi(inventaris)
         elif pilihan == "0":
             print("Program selesai.")
             return

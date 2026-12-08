@@ -10,7 +10,7 @@
 <h2>Daftar Barang</h2>
 <div class="tabel-scroll">
 <table>
-    <thead><tr><th>Kode</th><th>Nama barang</th><th>Kategori</th><th>Total</th><th>Tersedia</th><th>Dipinjam</th><th>Rusak</th><th>Aksi</th></tr></thead>
+    <thead><tr><th>Kode</th><th>Nama barang</th><th>Kategori</th><th>Total tercatat</th><th>Tersedia</th><th>Dipinjam</th><th>Rusak</th><th>Hilang</th><th>Aksi</th></tr></thead>
     <tbody>
         {% for barang in daftar %}
         <tr>
@@ -21,9 +21,10 @@
             <td>{{ barang.jumlah_tersedia }}</td>
             <td>{{ inventaris.jumlah_dipinjam(barang.kode_barang) }}</td>
             <td>{{ barang.jumlah_rusak }}</td>
+            <td>{{ barang.jumlah_hilang }}</td>
             <td><a href="{{ url_for('ubah_barang', kode=barang.kode_barang) }}">Ubah</a></td>
         </tr>
-        {% else %}<tr><td colspan="8">Barang tidak ditemukan.</td></tr>{% endfor %}
+        {% else %}<tr><td colspan="9">Barang tidak ditemukan.</td></tr>{% endfor %}
     </tbody>
 </table>
 </div>
