@@ -28,3 +28,6 @@ button, .tombol { display: inline-block; font: 13px Arial, sans-serif; text-deco
     label { display: block; width: auto; margin-bottom: 4px; }
     input, select { width: 100%; }
 }
+
+input.angka { width: 75px; min-width: 65px; }
+textarea { font: inherit; width: 420px; max-width: 100%; min-height: 70px; padding: 5px; box-sizing: border-box; }
