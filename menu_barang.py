@@ -12,7 +12,7 @@ def menu_barang(inventaris):
         print("1. Tambah barang")
         print("2. Lihat semua barang")
         print("3. Cari barang")
-        print("4. Ubah nama atau kategori barang")
+        print("4. Koreksi identitas atau total barang")
         print("0. Kembali")
         pilihan = input("Pilihan: ").strip()
 
@@ -52,6 +52,7 @@ def menu_barang(inventaris):
             print(f"Jumlah tersedia: {barang.jumlah_tersedia}")
             print(f"Jumlah dipinjam: {dipinjam}")
             print(f"Jumlah rusak: {barang.jumlah_rusak}")
+            print(f"Jumlah hilang: {barang.jumlah_hilang}")
 
         elif pilihan == "4":
             kode = input("Kode barang (0 untuk batal): ").strip().upper()
@@ -69,8 +70,14 @@ def menu_barang(inventaris):
                 nama = barang.nama
             if not kategori:
                 kategori = barang.kategori
+            teks_total = input("Total tercatat baru (Enter untuk tetap): ").strip()
+            total = barang.jumlah_total if not teks_total else baca_angka(teks_total)
+            if total is None:
+                print("Total harus bilangan bulat.")
+                continue
+            alasan = input("Alasan koreksi: ").strip()
             berhasil, pesan = inventaris.perbarui_data_barang(
-                kode, nama, kategori
+                kode, nama, kategori, total, alasan
             )
             print(pesan)
 

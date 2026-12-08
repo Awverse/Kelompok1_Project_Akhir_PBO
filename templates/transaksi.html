@@ -13,7 +13,7 @@
         {% for transaksi in daftar %}
         <tr>
             <td>{{ transaksi.id_transaksi }}</td><td>{{ transaksi.anggota.nama }}</td>
-            <td>{{ transaksi.barang.nama }}</td><td>{{ transaksi.jumlah }}</td>
+            <td>{{ transaksi.ringkasan_barang }}</td><td>{{ transaksi.jumlah }}</td>
             <td>{{ transaksi.status|capitalize }}</td><td>{{ transaksi.tanggal_kembali or '-' }}</td>
             <td>{{ transaksi.kondisi_pengembalian or '-' }}</td>
             <td><a href="{{ url_for('detail_transaksi', identitas=transaksi.id_transaksi) }}">Detail</a></td>

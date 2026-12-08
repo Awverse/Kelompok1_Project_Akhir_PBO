@@ -11,6 +11,8 @@ class Barang:
         self.__jumlah_total = jumlah_total
         self.__jumlah_tersedia = jumlah_total
         self.__jumlah_rusak = 0
+        self.__jumlah_hilang = 0
+        self.__riwayat_perubahan = []
 
     @property
     def kode_barang(self):
@@ -60,7 +62,7 @@ class Barang:
     def validasi_jumlah_kembali(self, jumlah):
         if type(jumlah) != int or jumlah <= 0:
             return False, "Jumlah pengembalian harus bilangan bulat positif."
-        belum_kembali = self.__jumlah_total - self.__jumlah_tersedia - self.__jumlah_rusak
+        belum_kembali = self.__jumlah_total - self.__jumlah_tersedia - self.__jumlah_rusak - self.__jumlah_hilang
         if jumlah > belum_kembali:
             return False, "Jumlah pengembalian melebihi barang yang dipinjam."
         return True, "Jumlah pengembalian valid."
@@ -78,3 +80,66 @@ class Barang:
             return False, pesan
         self.__jumlah_rusak += jumlah
         return True, "Jumlah barang berhasil diperbarui."
+
+    @property
+    def jumlah_hilang(self):
+        return self.__jumlah_hilang
+
+    @property
+    def riwayat_perubahan(self):
+        return self.__riwayat_perubahan.copy()
+
+    def catat_hilang(self, jumlah):
+        berhasil, pesan = self.validasi_jumlah_kembali(jumlah)
+        if not berhasil:
+            return False, pesan
+        self.__jumlah_hilang += jumlah
+        return True, "Kehilangan barang berhasil dicatat."
+
+    def ubah_alokasi(self, jumlah_lama, jumlah_baru):
+        """Mengganti jatah transaksi saat koreksi, bukan pengembalian fisik."""
+        if type(jumlah_lama) != int or type(jumlah_baru) != int or min(jumlah_lama, jumlah_baru) < 0:
+            return False, "Alokasi harus bilangan bulat nol atau lebih."
+        dipinjam = self.__jumlah_total - self.__jumlah_tersedia - self.__jumlah_rusak - self.__jumlah_hilang
+        if jumlah_lama > dipinjam:
+            return False, "Alokasi lama melebihi jumlah yang dipinjam."
+        tersedia_baru = self.__jumlah_tersedia + jumlah_lama - jumlah_baru
+        if tersedia_baru < 0:
+            return False, "Stok tidak cukup."
+        self.__jumlah_tersedia = tersedia_baru
+        return True, "Alokasi stok diperbarui."
+
+    def validasi_total_baru(self, jumlah):
+        if type(jumlah) != int or jumlah < 0:
+            return False, "Total harus bilangan bulat nol atau lebih."
+        tidak_tersedia = self.__jumlah_total - self.__jumlah_tersedia
+        if jumlah < tidak_tersedia:
+            return False, "Total tidak boleh kurang dari jumlah dipinjam, rusak, dan hilang."
+        return True, "Total valid."
+
+    def perbarui_total(self, jumlah):
+        berhasil, pesan = self.validasi_total_baru(jumlah)
+        if not berhasil:
+            return False, pesan
+        selisih = jumlah - self.__jumlah_total
+        self.__jumlah_total = jumlah
+        self.__jumlah_tersedia += selisih
+        return True, "Total tercatat diperbarui."
+
+    def catat_koreksi(self, sebelum, alasan):
+        sesudah = f"{self.nama}, {self.kategori}, total {self.jumlah_total}"
+        self.__riwayat_perubahan.append(
+            f"Alasan: {alasan} | Sebelum: {sebelum} | Sesudah: {sesudah}"
+        )
+
+    def keadaan_stok(self):
+        return (self.__jumlah_total, self.__jumlah_tersedia,
+                self.__jumlah_rusak, self.__jumlah_hilang)
+
+    def pulihkan_stok(self, keadaan):
+        if len(keadaan) != 4 or any(type(n) != int or n < 0 for n in keadaan):
+            raise ValueError("Cadangan stok tidak valid.")
+        if sum(keadaan[1:]) > keadaan[0]:
+            raise ValueError("Cadangan stok tidak seimbang.")
+        self.__jumlah_total, self.__jumlah_tersedia, \
+            self.__jumlah_rusak, self.__jumlah_hilang = keadaan

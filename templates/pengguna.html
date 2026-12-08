@@ -2,19 +2,19 @@
 {% block konten %}
 <h2>Daftar Anggota</h2>
 <div class="tabel-scroll"><table>
-    <thead><tr><th>ID</th><th>Nama</th><th>Unit organisasi</th></tr></thead>
+    <thead><tr><th>ID</th><th>Nama</th><th>Unit organisasi</th><th>Aksi</th></tr></thead>
     <tbody>
-        {% for pengguna in anggota %}<tr><td>{{ pengguna.id_pengguna }}</td><td>{{ pengguna.nama }}</td><td>{{ pengguna.unit_organisasi or '-' }}</td></tr>
-        {% else %}<tr><td colspan="3">Belum ada anggota.</td></tr>{% endfor %}
+        {% for pengguna in anggota %}<tr><td>{{ pengguna.id_pengguna }}</td><td>{{ pengguna.nama }}</td><td>{{ pengguna.unit_organisasi or '-' }}</td><td><a href="{{ url_for('ubah_pengguna', identitas=pengguna.id_pengguna) }}">Koreksi</a></td></tr>
+        {% else %}<tr><td colspan="4">Belum ada anggota.</td><td><a href="{{ url_for('ubah_pengguna', identitas=pengguna.id_pengguna) }}">Koreksi</a></td></tr>{% endfor %}
     </tbody>
 </table></div>
 
 <h2>Daftar Admin</h2>
 <div class="tabel-scroll"><table>
-    <thead><tr><th>ID</th><th>Nama</th><th>Jabatan</th></tr></thead>
+    <thead><tr><th>ID</th><th>Nama</th><th>Jabatan</th><th>Aksi</th></tr></thead>
     <tbody>
-        {% for pengguna in admin %}<tr><td>{{ pengguna.id_pengguna }}</td><td>{{ pengguna.nama }}</td><td>{{ pengguna.jabatan or '-' }}</td></tr>
-        {% else %}<tr><td colspan="3">Belum ada admin.</td></tr>{% endfor %}
+        {% for pengguna in admin %}<tr><td>{{ pengguna.id_pengguna }}</td><td>{{ pengguna.nama }}</td><td>{{ pengguna.jabatan or '-' }}</td><td><a href="{{ url_for('ubah_pengguna', identitas=pengguna.id_pengguna) }}">Koreksi</a></td></tr>
+        {% else %}<tr><td colspan="4">Belum ada admin.</td><td><a href="{{ url_for('ubah_pengguna', identitas=pengguna.id_pengguna) }}">Koreksi</a></td></tr>{% endfor %}
     </tbody>
 </table></div>
 

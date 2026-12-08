@@ -1,48 +1,58 @@
-"""Antarmuka pencatatan peminjaman barang."""
-
 from validasi import baca_angka
-from tampilan import ringkasan_transaksi
+from tampilan import ringkasan_transaksi, tampilkan_barang
+
+
+def input_barang(inventaris):
+    tampilkan_barang(inventaris)
+    hasil = []
+    print("Masukkan beberapa kode barang. Ketik 0 jika daftar sudah selesai.")
+    while True:
+        kode = input("Kode barang (0 selesai): ").strip().upper()
+        if kode == "0":
+            return hasil
+        hasil.append((kode, baca_angka(input("Jumlah: "))))
 
 
 def menu_peminjaman(inventaris):
-    """Meminta data peminjaman dan meneruskannya kepada inventaris."""
-    while True:
-        print("\nPEMINJAMAN BARANG")
-        print("DAFTAR STOK TERSEDIA")
-        if not inventaris.daftar_barang:
-            print("Belum ada data barang. Tambahkan barang terlebih dahulu.")
-            return
-        for barang in inventaris.daftar_barang:
-            print(
-                f"{barang.kode_barang} | {barang.nama} | "
-                f"Tersedia: {barang.jumlah_tersedia}"
-            )
+    identitas = input("ID transaksi (0 batal): ").strip().upper()
+    if identitas == "0":
+        return
+    anggota = input("ID anggota: ").strip()
+    admin = input("ID admin: ").strip()
+    tanggal = input("Tanggal pinjam (YYYY-MM-DD): ").strip()
+    rencana = input("Rencana kembali (YYYY-MM-DD): ").strip()
+    berhasil, pesan = inventaris.proses_peminjaman_banyak(
+        identitas, anggota, admin, input_barang(inventaris), tanggal, rencana
+    )
+    print(pesan)
+    if berhasil:
+        print(ringkasan_transaksi(inventaris.cari_transaksi(identitas)))
 
-        id_transaksi = input("ID transaksi (0 untuk batal): ").strip().upper()
-        if id_transaksi == "0":
-            return
-        id_anggota = input("ID anggota: ").strip().upper()
-        id_admin = input("ID admin: ").strip().upper()
-        kode_barang = input("Kode barang: ").strip().upper()
-        jumlah = baca_angka(input("Jumlah yang dipinjam: ").strip())
-        tanggal_pinjam = input("Tanggal pinjam (YYYY-MM-DD): ").strip()
-        rencana_kembali = input("Rencana kembali (YYYY-MM-DD): ").strip()
 
-        berhasil, pesan = inventaris.proses_peminjaman(
-            id_transaksi,
-            id_anggota,
-            id_admin,
-            kode_barang,
-            jumlah,
-            tanggal_pinjam,
-            rencana_kembali,
-        )
-        print(pesan)
-        if berhasil:
-            transaksi = inventaris.cari_transaksi(id_transaksi)
-            print(ringkasan_transaksi(transaksi))
-            barang = inventaris.cari_barang(kode_barang)
-            print(f"Stok {barang.nama} yang tersedia: {barang.jumlah_tersedia}")
-            return
-
-        print("Silakan isi kembali data peminjaman.")
+def koreksi_transaksi(inventaris):
+    identitas = input("ID transaksi (0 batal): ").strip().upper()
+    if identitas == "0":
+        return
+    transaksi = inventaris.cari_transaksi(identitas)
+    if transaksi is None:
+        print("Transaksi tidak ditemukan.")
+        return
+    print(ringkasan_transaksi(transaksi))
+    anggota = input("ID anggota baru (Enter tetap): ").strip() or transaksi.anggota.id_pengguna
+    admin = input("ID admin baru (Enter tetap): ").strip() or transaksi.admin.id_pengguna
+    tanggal = transaksi.tanggal_pinjam
+    rencana = transaksi.rencana_kembali
+    pilihan = [(i.barang.kode_barang, i.jumlah) for i in transaksi.rincian]
+    if not transaksi.ada_penyelesaian:
+        tanggal = input("Tanggal pinjam baru (Enter tetap): ").strip() or tanggal
+        if input("Ubah daftar barang (y/t): ").strip().lower() == "y":
+            pilihan = input_barang(inventaris)
+    else:
+        print("Barang, jumlah, dan tanggal pinjam terkunci setelah ada penyelesaian.")
+    if transaksi.status == "aktif":
+        rencana = input("Rencana kembali baru (Enter tetap): ").strip() or rencana
+    alasan = input("Alasan koreksi: ").strip()
+    print(inventaris.koreksi_peminjaman(
+        identitas, anggota, admin, pilihan, tanggal, rencana, alasan
+    )[1])
+    print(ringkasan_transaksi(transaksi))
