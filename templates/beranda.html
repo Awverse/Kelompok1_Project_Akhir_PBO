@@ -1,9 +1,6 @@
 {% extends "base.html" %}
 {% block konten %}
 <table>
-    <tr><th>Keterangan{% extends "base.html" %}
-{% block konten %}
-<table>
     <tr><th>Keterangan</th><th>Jumlah</th></tr>
     <tr><td>Jenis barang</td><td>{{ jumlah_barang }}</td></tr>
     <tr><td>Unit tersedia</td><td>{{ jumlah_tersedia }}</td></tr>
@@ -22,32 +19,6 @@
             <td>{{ transaksi.id_transaksi }}</td>
             <td>{{ transaksi.anggota.nama }}</td>
             <td>{{ transaksi.ringkasan_barang }}</td>
-            <td>{{ transaksi.jumlah }}</td>
-            <td>{{ transaksi.rencana_kembali }}</td>
-            <td><a href="{{ url_for('detail_transaksi', identitas=transaksi.id_transaksi) }}">Detail</a></td>
-        </tr>
-        {% else %}<tr><td colspan="6">Belum ada peminjaman aktif.</td></tr>{% endfor %}
-    </tbody>
-</table>
-</div>
-{% endblock %}
-</th><th>Jumlah</th></tr>
-    <tr><td>Jenis barang</td><td>{{ jumlah_barang }}</td></tr>
-    <tr><td>Unit tersedia</td><td>{{ jumlah_tersedia }}</td></tr>
-    <tr><td>Peminjaman aktif</td><td>{{ aktif|length }}</td></tr>
-    <tr><td>Unit rusak</td><td>{{ jumlah_rusak }}</td></tr>
-</table>
-
-<h2>Peminjaman Aktif</h2>
-<div class="tabel-scroll">
-<table>
-    <thead><tr><th>ID transaksi</th><th>Anggota</th><th>Barang</th><th>Jumlah</th><th>Rencana kembali</th><th>Aksi</th></tr></thead>
-    <tbody>
-        {% for transaksi in aktif %}
-        <tr>
-            <td>{{ transaksi.id_transaksi }}</td>
-            <td>{{ transaksi.anggota.nama }}</td>
-            <td>{{ transaksi.barang.nama }}</td>
             <td>{{ transaksi.jumlah }}</td>
             <td>{{ transaksi.rencana_kembali }}</td>
             <td><a href="{{ url_for('detail_transaksi', identitas=transaksi.id_transaksi) }}">Detail</a></td>
